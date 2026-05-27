@@ -144,3 +144,9 @@ export { AssetUploadMetadata } from "./sdk-bundle-api/sdk-to-bundle/asset-upload
 export { S3Location } from "./s3.types";
 export { CompanionAssetsInfo } from "./sdk-bundle-api/sdk-to-bundle/companion-assets";
 export { DeploymentArchiveType } from "./sdk-bundle-api/sdk-to-bundle/deployment-archive-type";
+export {
+  DownloadedAssetChunk,
+  SingleArchiveDownloadResponse,
+  ChunkedDownloadResponse,
+  DownloadDeploymentResponse,
+} from "./sdk-bundle-api/sdk-to-bundle/deployment-download-response";
