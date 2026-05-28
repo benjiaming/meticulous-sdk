@@ -1,4 +1,3 @@
-import { AssetUploadMetadata } from "@alwaysmeticulous/api";
 import {
   createClient,
   getTestRun,
@@ -10,6 +9,7 @@ import { uploadAssetsAndTriggerTestRun } from "@alwaysmeticulous/remote-replay-l
 import * as Sentry from "@sentry/node";
 import { CommandModule } from "yargs";
 import { OPTIONS } from "../../command-utils/common-options";
+import { parseRewrites } from "../../command-utils/parse-rewrites";
 import { wrapHandler } from "../../command-utils/sentry.utils";
 import {
   isOutOfDateClientError,
@@ -149,51 +149,6 @@ const handler = async ({
   logger.info(
     `Test run ${testRunId} finished with status: ${completedTestRun.status}`,
   );
-};
-
-const parseRewrites = (
-  rewritesString?: string,
-): AssetUploadMetadata["rewrites"] => {
-  const logger = initLogger();
-  let parsedRewrites: unknown;
-  try {
-    parsedRewrites = JSON.parse(rewritesString ?? "[]");
-  } catch (error) {
-    logger.error(
-      "Error: Could not parse --rewrites flag. Expected a valid JSON array string.",
-    );
-    if (error instanceof Error) {
-      logger.error(error.message);
-    }
-    process.exit(1);
-  }
-
-  if (!Array.isArray(parsedRewrites)) {
-    logger.error(
-      "Error: Invalid --rewrites flag. Expected a valid JSON array string.",
-    );
-    process.exit(1);
-  }
-
-  const isValid = parsedRewrites.every(
-    (item) =>
-      typeof item === "object" &&
-      item !== null &&
-      typeof item.source === "string" &&
-      typeof item.destination === "string",
-  );
-
-  if (!isValid) {
-    logger.error(
-      "Error: Invalid --rewrites flag. Each element in the array must be an object with 'source' and 'destination' string properties.",
-    );
-    logger.error(
-      "See https://github.com/vercel/serve-handler?tab=readme-ov-file#rewrites-array for more details.",
-    );
-    process.exit(1);
-  }
-
-  return parsedRewrites as AssetUploadMetadata["rewrites"];
 };
 
 export const ciUploadAssetsCommand: CommandModule<unknown, Options> = {
