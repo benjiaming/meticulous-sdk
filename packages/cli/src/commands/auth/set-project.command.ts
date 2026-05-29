@@ -13,12 +13,24 @@ import { wrapHandler } from "../../command-utils/sentry.utils";
 import { CliUserError } from "../../utils/cli-user-error";
 import { handleAuthFailure } from "../../utils/handle-auth-failure";
 
-export const setProjectCommand: CommandModule = {
+interface Options {
+  project?: string;
+}
+
+export const setProjectCommand: CommandModule<unknown, Options> = {
   command: "set-project",
   describe:
     "Select the Meticulous project to use with OAuth-authenticated commands",
-  builder: {},
-  handler: wrapHandler(async () => {
+  builder: {
+    project: {
+      alias: "p",
+      string: true,
+      description:
+        "Project to select in 'organization/project' format (e.g. 'Acryl/Acryl UI'). " +
+        "When provided, skips the interactive picker.",
+    },
+  },
+  handler: wrapHandler(async ({ project }: Options) => {
     const logger = initLogger();
 
     const apiToken = await resolveApiTokenWithOAuth({
@@ -56,8 +68,24 @@ export const setProjectCommand: CommandModule = {
       );
     }
 
-    const selected =
-      projects.length === 1 ? projects[0] : await promptForProject(projects);
+    let selected: OAuthProject;
+    if (project) {
+      const match = projects.find(
+        (p) => `${p.organization.name}/${p.name}` === project,
+      );
+      if (!match) {
+        const available = projects
+          .map((p) => `  - ${p.organization.name}/${p.name}`)
+          .join("\n");
+        throw new CliUserError(
+          `Project '${project}' not found. Available projects:\n${available}`,
+        );
+      }
+      selected = match;
+    } else {
+      selected =
+        projects.length === 1 ? projects[0] : await promptForProject(projects);
+    }
 
     const projectSlug = `${selected.organization.name}/${selected.name}`;
     setStoredProject({ project: projectSlug, projectId: selected.id });
