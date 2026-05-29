@@ -1,4 +1,5 @@
 import { CommandModule } from "yargs";
+import { listProjectsCommand } from "./list-projects.command";
 import { logoutCommand } from "./logout.command";
 import { setProjectCommand } from "./set-project.command";
 import { unsetProjectCommand } from "./unset-project.command";
@@ -13,6 +14,7 @@ export const authCommand: CommandModule = {
       .command(logoutCommand)
       .command(setProjectCommand)
       .command(unsetProjectCommand)
+      .command(listProjectsCommand)
       .demandCommand()
       .help(),
   handler: () => {
